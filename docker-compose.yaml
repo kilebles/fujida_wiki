@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${WIKI_DB_NAME}
+      POSTGRES_USER: ${WIKI_DB_USER}
+      POSTGRES_PASSWORD: ${WIKI_DB_PASS}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  wikijs:
+    build:
+      context: .
+      dockerfile: dockerfile
+    restart: unless-stopped
+    ports:
+      - "${WIKI_PORT}:3000"
+    environment:
+      DB_TYPE: postgres
+      DB_HOST: ${WIKI_DB_HOST}
+      DB_PORT: ${WIKI_DB_PORT}
+      DB_USER: ${WIKI_DB_USER}
+      DB_PASS: ${WIKI_DB_PASS}
+      DB_NAME: ${WIKI_DB_NAME}
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
